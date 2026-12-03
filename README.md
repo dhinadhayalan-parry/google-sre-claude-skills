@@ -1,5 +1,9 @@
 # Google SRE Playbooks for Claude
 
+[![ci](https://github.com/dhinadhayalan-parry/google-sre-claude-skills/actions/workflows/ci.yml/badge.svg)](https://github.com/dhinadhayalan-parry/google-sre-claude-skills/actions/workflows/ci.yml)
+[![release](https://img.shields.io/github/v/release/dhinadhayalan-parry/google-sre-claude-skills)](https://github.com/dhinadhayalan-parry/google-sre-claude-skills/releases/latest)
+[![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 A Claude skill that turns Google's Site Reliability Engineering practices into workflows you can run in a chat: design SLIs and SLOs from critical user journeys, generate multi-window burn-rate alerts, command an incident, write a blameless postmortem, run a NALSD design review, plan a game day, get ready for peak season, and more.
 
 It is built for the moments you need SRE structure most: mid-incident, mid-design-review, or when someone asks "what should our SLO be?"
@@ -66,14 +70,14 @@ For other windows the script rescales the burn rate (budget fraction × SLO wind
 
 ## Install
 
-**Claude apps (web, desktop):** download `google-sre-playbooks.skill` from the [latest release](../../releases/latest) and upload it in Claude's skill settings.
+**Claude apps (web, desktop):** download [`google-sre-playbooks.skill`](https://github.com/dhinadhayalan-parry/google-sre-claude-skills/releases/latest/download/google-sre-playbooks.skill) from the [latest release](https://github.com/dhinadhayalan-parry/google-sre-claude-skills/releases/latest) and upload it in Claude's skill settings.
 
 **Claude Code:**
 
 ```bash
-git clone https://github.com/<you>/google-sre-playbooks.git
+git clone https://github.com/dhinadhayalan-parry/google-sre-claude-skills.git
 mkdir -p ~/.claude/skills
-cp -r google-sre-playbooks/skills/google-sre-playbooks ~/.claude/skills/
+cp -r google-sre-claude-skills/skills/google-sre-playbooks ~/.claude/skills/
 ```
 
 Then just ask, for example:
@@ -83,7 +87,7 @@ Then just ask, for example:
 - "Our primary on-call gets 40 pages a night. Build a noise reduction plan."
 - "I'm IC on a Sev1. Set up roles and a state doc."
 - "NALSD this design: 50k QPS writes, 3 regions, 90-day retention"
-- "Plan a game day for our payment service"
+- "Plan a game day for our payment service."
 
 ## Development
 
@@ -103,4 +107,4 @@ Playbook content builds on the open-source [google-sre-skills](https://github.co
 
 Concepts reference Google's public SRE material at [sre.google](https://sre.google/): *Site Reliability Engineering* (1st and 2nd editions), *The Site Reliability Workbook*, and *Building Secure and Reliable Systems*. Not affiliated with Google.
 
-Released under the [MIT License](LICENSE).
+Released under the [MIT License](LICENSE). 
