@@ -1,0 +1,91 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  SKILL_DIR: skills/google-sre-playbooks
+  PROMETHEUS_IMAGE: prom/prometheus:v3.1.0
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        python: ["3.10", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+
+      - name: Unit tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Generate sample Prometheus rules
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          python "$SKILL_DIR/scripts/sre_calc.py" prom \
+            --slo 99.9 --window 30d --service checkout \
+            --errors 'sum(rate(http_requests_total{job="checkout",code=~"5.."}[{w}]))' \
+            --total  'sum(rate(http_requests_total{job="checkout"}[{w}]))' \
+            --runbook 'https://example.com/runbooks/checkout-slo' \
+            > dist/checkout-slo-rules.yml
+
+      - name: Validate rules with promtool
+        run: |
+          set -euo pipefail
+          docker run --rm --entrypoint promtool \
+            -v "$PWD/dist:/rules:ro" "$PROMETHEUS_IMAGE" \
+            check rules /rules/checkout-slo-rules.yml
+
+  package:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build .skill package
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          (cd skills && zip -qr ../dist/google-sre-playbooks.skill google-sre-playbooks -x '*/__pycache__/*')
+          unzip -l dist/google-sre-playbooks.skill | tail -1
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: google-sre-playbooks-skill
+          path: dist/google-sre-playbooks.skill
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: package
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: google-sre-playbooks-skill
+          path: dist
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/google-sre-playbooks.skill
+          generate_release_notes: true
